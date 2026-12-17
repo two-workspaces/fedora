@@ -1,12 +1,15 @@
-FROM linuxserver/webtop:fedora-xfce-bfe925ad-ls7
+FROM linuxserver/webtop:fedora-xfce-9741a20c-ls16
 
-# Upstream starts Xvfb with a 15360x8640 screen, which pins ~600 MB for the
-# framebuffer alone and OOM-kills the desktop on Railway's 512 MB Trial plan.
-# 4K is plenty; Selkies still resizes the desktop to the browser window.
+# MAX_RES capped the old base's Xvfb (15360x8640 pinned ~600 MB). Selkies 2.3 starts its own
+# Xvfb and sizes the screen to the viewer's window, so MAX_RES no longer applies. Kept for older bases.
 # Xfce, not KDE: fedora-kde had 4 OOM kills idle at 512 MB (2026-11-08), Xfce none at ~245 MB.
 ENV MAX_RES=3840x2160
 
-# ponytail: one custom-init script adds an unauthenticated /healthcheck
-# location for Railway's healthcheck prober; everything else is stock.
+# The Selkies 2.3 base has no nginx: Selkies serves the desktop itself, asking for
+# CUSTOM_USER / PASSWORD (basic auth) on everything but its own GET /api/health, the template's
+# healthcheck path. It listens on loopback :3002 here, behind railway-proxy on Railway's port, which
+# relays it untouched and keeps answering the old /healthcheck path that services deployed from
+# this repo still probe after an update.
+ENV CUSTOM_PORT=3002 SELKIES_ADDR=127.0.0.1
 COPY root/ /
-RUN chmod +x /custom-cont-init.d/20-healthcheck /custom-services.d/drop-file-cache /usr/local/bin/drop-file-cache
+RUN chmod +x /custom-services.d/drop-file-cache /custom-services.d/railway-proxy /usr/local/bin/drop-file-cache /usr/local/bin/railway-proxy
