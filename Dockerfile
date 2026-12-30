@@ -1,4 +1,4 @@
-FROM linuxserver/webtop:fedora-xfce-9741a20c-ls16
+FROM linuxserver/webtop:fedora-xfce-9c57edf5-ls18
 
 # MAX_RES capped the old base's Xvfb (15360x8640 pinned ~600 MB). Selkies 2.3 starts its own
 # Xvfb and sizes the screen to the viewer's window, so MAX_RES no longer applies. Kept for older bases.
